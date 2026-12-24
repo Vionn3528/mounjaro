@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="猛健樂 2" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23eceef1'/%3E%3Cpath d='M54 62h72M54 90h72M54 118h46' stroke='%235b646e' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <title>猛健樂 2</title>
+  <style>
+    :root {
+      --bg: #f6f7f8;
+      --paper: #ffffff;
+      --text: #1f2328;
+      --muted: #6e7681;
+      --line: #d8dde3;
+      --accent: #5b646e;
+      --soft: #eef1f4;
+      --danger: #b55a5a;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 14px 110px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--soft);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .tools {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tool-btn {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* Quick add bar */
+    .quick-bar {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .quick-bar input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 8px;
+      font-size: 14px;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+    }
+
+    .quick-bar input:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .add-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .section-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 12px;
+    }
+
+    .new-sec-btn {
+      background: var(--soft);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* Section block */
+    .section {
+      margin-bottom: 22px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding: 2px 2px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      flex: 1;
+      word-break: break-word;
+    }
+
+    .section-title::before {
+      content: "· ";
+      color: var(--muted);
+    }
+
+    .section-ops {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .mini-btn.del {
+      color: var(--danger);
+      border-color: #e6caca;
+    }
+
+    /* Memo-style table */
+    .memo-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      table-layout: fixed;
+    }
+
+    .memo-table th,
+    .memo-table td {
+      border: 1px solid var(--line);
+      padding: 9px 10px;
+      font-size: 15px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .memo-table th {
+      font-weight: 500;
+      color: var(--text);
+      background: #fafbfc;
+    }
+
+    .memo-table td.date-cell {
+      color: #2f5597;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+
+    .memo-table td.num-cell {
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .row-wrap {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .swipe-del {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 68px;
+      background: var(--danger);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Modal */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 14vh;
+      z-index: 100;
+    }
+
+    .backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 92%;
+      max-width: 360px;
+      background: var(--paper);
+      border-radius: 14px;
+      padding: 18px;
+      border: 1px solid var(--line);
+    }
+
+    .modal h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+    }
+
+    .modal label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 8px 0 4px;
+    }
+
+    .modal input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .modal-actions button {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn-cancel {
+      background: var(--soft);
+      color: var(--text);
+    }
+
+    .btn-remove {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid #e6caca !important;
+      flex: 0 0 auto !important;
+      padding: 10px 12px !important;
+    }
+
+    #import-file { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <div class="title-wrap">
+        <div class="title-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M5 7h14M5 12h14M5 17h9" stroke="#5b646e" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1 id="main-title" onclick="editMainTitle()">猛健樂 2</h1>
+      </div>
+      <div class="tools">
+        <button class="tool-btn" onclick="triggerImport()">匯入</button>
+        <button class="tool-btn" onclick="exportData()">匯出</button>
+      </div>
+    </div>
+
+    <!-- 一列快速填寫：直接加到最上方那一段 -->
+    <div class="quick-bar">
+      <input type="text" id="q-date" placeholder="日期 9/7" inputmode="text" />
+      <input type="number" step="0.1" id="q-morning" placeholder="空腹" inputmode="decimal" />
+      <input type="number" step="0.1" id="q-night" placeholder="晚上" inputmode="decimal" />
+      <button class="add-btn" onclick="quickAdd()">加入</button>
+    </div>
+
+    <div class="section-toolbar">
+      <button class="new-sec-btn" onclick="openSectionModal()">＋ 新增一段針期</button>
+    </div>
+
+    <div id="sections-container"></div>
+  </div>
+
+  <!-- 編輯/新增段落小標題 -->
+  <div class="backdrop" id="sec-modal" onclick="closeModals()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h3 id="sec-modal-title">新增一段針期</h3>
+      <label>段落標題（可寫 Day、週數、劑量、金額、左右肚、備註）</label>
+      <input type="text" id="sec-title-input" placeholder="例：Day 311 第一週 2.5mg($10000) 右 (停藥第6個月復打)" />
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModals()">取消</button>
+        <button class="btn-save" onclick="saveSection()">儲存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 編輯單列體重 -->
+  <div class="backdrop" id="row-modal" onclick="closeModals()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h3>編輯紀錄</h3>
+      <label>日期</label>
+      <input type="text" id="r-date" />
+      <label>空腹</label>
+      <input type="number" step="0.1" id="r-morning" inputmode="decimal" />
+      <label>晚上</label>
+      <input type="number" step="0.1" id="r-night" inputmode="decimal" />
+      <div class="modal-actions">
+        <button class="btn-remove" onclick="deleteRow()">刪除</button>
+        <button class="btn-cancel" onclick="closeModals()">取消</button>
+        <button class="btn-save" onclick="saveRow()">更新</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="import-file" accept=".json" onchange="importData(event)" />
+
+  <script>
+    const KEY = 'mounjaro_memo_v1';
+
+    const defaultData = {
+      title: '猛健樂 2',
+      sections: [
+        {
+          id: 's1',
+          title: 'Day 311 第一週 2.5mg($10000) 右 (停藥第6個月復打)',
+          rows: [
+            { id: 'r1', date: '9/7', morning: '64.6', night: '65.5' },
+            { id: 'r2', date: '9/8', morning: '64.8', night: '65.8' },
+            { id: 'r3', date: '9/9', morning: '64.7', night: '65.2' },
+            { id: 'r4', date: '9/10', morning: '64', night: '64.1' },
+            { id: 'r5', date: '9/11', morning: '63.6', night: '63.1' },
+            { id: 'r6', date: '9/12', morning: '62.5', night: '63.1' },
+            { id: 'r7', date: '9/13', morning: '62.7', night: '63.5' }
+          ]
+        },
+        {
+          id: 's2',
+          title: 'Day 318 第二週 2.5mg 左',
+          rows: [
+            { id: 'r8', date: '9/14', morning: '62.7', night: '63.4' },
+            { id: 'r9', date: '9/15', morning: '62.6', night: '63.5' },
+            { id: 'r10', date: '9/16', morning: '62.4', night: '62.7' },
+            { id: 'r11', date: '9/17', morning: '62', night: '62' },
+            { id: 'r12', date: '9/18', morning: '61.8', night: '62.1' },
+            { id: 'r13', date: '9/19', morning: '61.9', night: '62.6' }
+          ]
+        }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem(KEY) || 'null') || defaultData;
+    let editingSectionId = null;
+    let editingRowCtx = null; // { sectionId, rowId }
+
+    function saveState() {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    }
+
+    function closeModals() {
+      document.querySelectorAll('.backdrop').forEach(b => b.classList.remove('open'));
+    }
+
+    function editMainTitle() {
+      const next = prompt('修改主標題', state.title);
+      if (next && next.trim()) {
+        state.title = next.trim();
+        saveState();
+        render();
+      }
+    }
+
+    function quickAdd() {
+      const date = document.getElementById('q-date').value.trim();
+      const morning = document.getElementById('q-morning').value.trim();
+      const night = document.getElementById('q-night').value.trim();
+
+      if (!date && !morning && !night) return;
+
+      if (state.sections.length === 0) {
+        state.sections.push({
+          id: 's_' + Date.now(),
+          title: '新的一週',
+          rows: []
+        });
+      }
+
+      state.sections[0].rows.push({
+        id: 'r_' + Date.now(),
+        date: date || '',
+        morning,
+        night
+      });
+
+      document.getElementById('q-date').value = '';
+      document.getElementById('q-morning').value = '';
+      document.getElementById('q-night').value = '';
+      saveState();
+      render();
+    }
+
+    function openSectionModal(sectionId = null) {
+      editingSectionId = sectionId;
+      const modal = document.getElementById('sec-modal');
+      const input = document.getElementById('sec-title-input');
+      if (sectionId) {
+        const sec = state.sections.find(s => s.id === sectionId);
+        document.getElementById('sec-modal-title').textContent = '編輯段落標題';
+        input.value = sec.title;
+      } else {
+        document.getElementById('sec-modal-title').textContent = '新增一段針期';
+        input.value = '';
+      }
+      modal.classList.add('open');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function saveSection() {
+      const title = document.getElementById('sec-title-input').value.trim();
+      if (!title) return;
+
+      if (editingSectionId) {
+        const sec = state.sections.find(s => s.id === editingSectionId);
+        if (sec) sec.title = title;
+      } else {
+        state.sections.unshift({
+          id: 's_' + Date.now(),
+          title,
+          rows: []
+        });
+      }
+
+      saveState();
+      closeModals();
+      render();
+    }
+
+    function deleteSection(sectionId) {
+      state.sections = state.sections.filter(s => s.id !== sectionId);
+      saveState();
+      render();
+    }
+
+    function openRowModal(sectionId, rowId) {
+      const sec = state.sections.find(s => s.id === sectionId);
+      const row = sec?.rows.find(r => r.id === rowId);
+      if (!row) return;
+      editingRowCtx = { sectionId, rowId };
+      document.getElementById('r-date').value = row.date || '';
+      document.getElementById('r-morning').value = row.morning || '';
+      document.getElementById('r-night').value = row.night || '';
+      document.getElementById('row-modal').classList.add('open');
+    }
+
+    function saveRow() {
+      if (!editingRowCtx) return;
+      const sec = state.sections.find(s => s.id === editingRowCtx.sectionId);
+      const row = sec?.rows.find(r => r.id === editingRowCtx.rowId);
+      if (!row) return;
+      row.date = document.getElementById('r-date').value.trim();
+      row.morning = document.getElementById('r-morning').value.trim();
+      row.night = document.getElementById('r-night').value.trim();
+      saveState();
+      closeModals();
+      render();
+    }
+
+    function deleteRow(sectionId = null, rowId = null) {
+      const sId = sectionId || editingRowCtx?.sectionId;
+      const rId = rowId || editingRowCtx?.rowId;
+      if (!sId || !rId) return;
+      const sec = state.sections.find(s => s.id === sId);
+      if (!sec) return;
+      sec.rows = sec.rows.filter(r => r.id !== rId);
+      saveState();
+      closeModals();
+      render();
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mounjaro-memo-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function triggerImport() {
+      document.getElementById('import-file').click();
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.sections)) {
+            state = parsed;
+            saveState();
+            render();
+            alert('匯入成功');
+          }
+        } catch {
+          alert('格式不正確');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function render() {
+      document.getElementById('main-title').textContent = state.title || '猛健樂 2';
+      document.title = state.title || '猛健樂 2';
+
+      const container = document.getElementById('sections-container');
+      container.innerHTML = state.sections.map(sec => {
+        const rowsHtml = sec.rows.map(r => `
+          <tr>
+            <td class="date-cell" onclick="openRowModal('${sec.id}', '${r.id}')">${r.date || ''}</td>
+            <td class="num-cell" onclick="openRowModal('${sec.id}', '${r.id}')">${r.morning || ''}</td>
+            <td class="num-cell" onclick="openRowModal('${sec.id}', '${r.id}')">${r.night || ''}</td>
+          </tr>
+        `).join('');
+
+        return `
+          <div class="section">
+            <div class="section-head">
+              <div class="section-title" onclick="openSectionModal('${sec.id}')">${sec.title}</div>
+              <div class="section-ops">
+                <button class="mini-btn" onclick="openSectionModal('${sec.id}')">改標題</button>
+                <button class="mini-btn del" onclick="deleteSection('${sec.id}')">刪段</button>
+              </div>
+            </div>
+            <table class="memo-table">
+              <thead>
+                <tr>
+                  <th style="width: 30%;">日期</th>
+                  <th style="width: 35%;">空腹</th>
+                  <th style="width: 35%;">晚上</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml || '<tr><td colspan="3" style="color:var(--muted);font-size:13px;">點上方快速列加入體重</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }).join('');
+    }
+
+    render();
+  </script>
+</body>
+</html>
