@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="猛健樂紀錄" />
+  <title>猛健樂分針體重管理</title>
+  <style>
+    :root {
+      --bg: #f6f3ee;          /* 溫柔燕麥底 */
+      --card: #fffdf9;        /* 暖白卡片 */
+      --surface: #efeae1;     /* 淺奶茶底塊 */
+      --text: #3d352e;        /* 深可可字 */
+      --muted: #8f8377;       /* 灰褐次要字 */
+      --accent: #b08d6e;      /* 焦糖奶茶主色 */
+      --accent-dark: #8f6e52;
+      --sage: #6f8f72;        /* 鼠尾草綠（減重） */
+      --rose: #c27870;        /* 乾燥玫瑰（上升/刪除） */
+      --left-site: #d4e0dc;   /* 左肚標籤 */
+      --right-site: #ebe0d5;  /* 右肚標籤 */
+      --border: #e6dfd5;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 16px 100px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 4px 2px;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 600;
+      margin: 0;
+      letter-spacing: 0.4px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* Top Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 14px 10px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 19px;
+      font-weight: 600;
+    }
+
+    .stat-unit {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 400;
+      margin-left: 2px;
+    }
+
+    .good { color: var(--sage); }
+    .bad { color: var(--rose); }
+
+    /* Next reminder bar */
+    .reminder-bar {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--text);
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .reminder-bar strong {
+      color: var(--accent-dark);
+    }
+
+    /* Cycle Card (Each Shot) */
+    .cycle-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .cycle-header {
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      background: var(--card);
+    }
+
+    .cycle-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .cycle-main-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .shot-num {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-weight: 500;
+    }
+
+    .badge-dose {
+      background: var(--surface);
+      color: var(--accent-dark);
+    }
+
+    .badge-left {
+      background: var(--left-site);
+      color: #466057;
+    }
+
+    .badge-right {
+      background: var(--right-site);
+      color: #6b5342;
+    }
+
+    .cycle-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .cycle-right {
+      text-align: right;
+    }
+
+    .cycle-delta {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .cycle-range {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Daily Logs inside a Cycle */
+    .cycle-body {
+      border-top: 1px solid var(--border);
+      background: #faf7f2;
+      padding: 10px 14px 14px;
+    }
+
+    .cycle-body.collapsed {
+      display: none;
+    }
+
+    .day-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 8px;
+      border-bottom: 1px dashed var(--border);
+      cursor: pointer;
+    }
+
+    .day-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .day-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .day-date {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .day-note {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .day-weights {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .w-box {
+      text-align: right;
+    }
+
+    .w-label {
+      font-size: 10px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .w-val {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .w-val.night {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .cycle-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-sm {
+      flex: 1;
+      padding: 8px;
+      border-radius: 10px;
+      border: none;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-add-day {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-edit-cycle {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .btn-del-cycle {
+      background: transparent;
+      color: var(--rose);
+      border: 1px solid #e6cbc7;
+      flex: 0 0 auto;
+      padding: 8px 12px;
+    }
+
+    /* FAB */
+    .fab {
+      position: fixed;
+      right: 20px;
+      bottom: 24px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 99px;
+      padding: 14px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(143, 110, 82, 0.3);
+      cursor: pointer;
+      z-index: 50;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(61, 53, 46, 0.35);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 10vh;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card);
+      width: 92%;
+      max-width: 380px;
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0 0 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      background: #faf7f2;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .chip {
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-del-text {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px;
+      background: transparent;
+      color: var(--rose);
+      border: none;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 40px 16px;
+    }
+
+    #import-file { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>猛健樂分針紀錄</h1>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="openGoalModal()">目標</button>
+        <button class="icon-btn" onclick="triggerImport()">匯入</button>
+        <button class="icon-btn" onclick="exportData()">匯出</button>
+      </div>
+    </header>
+
+    <!-- Summary Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">最新空腹</div>
+        <div class="stat-value" id="stat-current">--<span class="stat-unit">kg</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">累計變化</div>
+        <div class="stat-value" id="stat-change">--<span class="stat-unit">kg</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">距離目標</div>
+        <div class="stat-value" id="stat-goal">--<span class="stat-unit">kg</span></div>
+      </div>
+    </div>
+
+    <!-- Reminder -->
+    <div class="reminder-bar" id="reminder-bar">
+      <span>目前還沒建立第一針</span>
+      <strong id="reminder-next">點右下角開始</strong>
+    </div>
+
+    <!-- Cycles List -->
+    <div id="cycles-list"></div>
+  </div>
+
+  <!-- FAB: New Shot -->
+  <button class="fab" onclick="openCycleModal()">＋ 開新的一針</button>
+
+  <!-- Modal: Add / Edit Shot Cycle -->
+  <div class="modal-backdrop" id="cycle-modal" onclick="closeModal('cycle-modal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-title" id="cycle-modal-title">新增一針週期</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>第幾針</label>
+          <input type="number" id="c-shot" min="1" inputmode="numeric" />
+        </div>
+        <div class="form-group">
+          <label>施打日期</label>
+          <input type="date" id="c-date" />
+        </div>
+        <div class="form-group full">
+          <label>施打部位</label>
+          <div class="chip-row" id="site-chips">
+            <span class="chip" onclick="selectSite('左肚')">左肚</span>
+            <span class="chip" onclick="selectSite('右肚')">右肚</span>
+          </div>
+        </div>
+        <div class="form-group full">
+          <label>劑量 (mg)</label>
+          <input type="text" id="c-dose" placeholder="例如 2.5" />
+          <div class="chip-row" id="dose-chips">
+            <span class="chip" onclick="selectDose('2.5')">2.5</span>
+            <span class="chip" onclick="selectDose('5')">5</span>
+            <span class="chip" onclick="selectDose('7.5')">7.5</span>
+            <span class="chip" onclick="selectDose('10')">10</span>
+            <span class="chip" onclick="selectDose('12.5')">12.5</span>
+            <span class="chip" onclick="selectDose('15')">15</span>
+          </div>
+        </div>
+        <div class="form-group full">
+          <label>本針備註（可選）</label>
+          <input type="text" id="c-note" placeholder="例如：打完第2天比較沒食慾" />
+        </div>
+      </div>
+      <button class="btn-primary" onclick="saveCycle()">儲存這一針</button>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Daily Weight inside a Shot -->
+  <div class="modal-backdrop" id="day-modal" onclick="closeModal('day-modal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-title" id="day-modal-title">新增每日體重</div>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>日期</label>
+          <input type="date" id="d-date" />
+        </div>
+        <div class="form-group">
+          <label>空腹體重 (kg)</label>
+          <input type="number" step="0.05" inputmode="decimal" id="d-morning" placeholder="如 64.2" />
+        </div>
+        <div class="form-group">
+          <label>晚上體重 (kg)</label>
+          <input type="number" step="0.05" inputmode="decimal" id="d-night" placeholder="如 64.8" />
+        </div>
+        <div class="form-group full">
+          <label>備註（可選）</label>
+          <input type="text" id="d-note" placeholder="副作用、飲食或生理期" />
+        </div>
+      </div>
+      <button class="btn-primary" onclick="saveDay()">儲存體重</button>
+      <button class="btn-del-text" id="d-del-btn" style="display:none;" onclick="deleteDay()">刪除此筆紀錄</button>
+    </div>
+  </div>
+
+  <!-- Modal: Goal Weight -->
+  <div class="modal-backdrop" id="goal-modal" onclick="closeModal('goal-modal')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-title">設定目標體重 (kg)</div>
+      <input type="number" step="0.1" inputmode="decimal" id="goal-input" placeholder="例如 55" />
+      <button class="btn-primary" onclick="saveGoal()">確認</button>
+    </div>
+  </div>
+
+  <input type="file" id="import-file" accept=".json" onchange="importData(event)" />
+
+  <script>
+    const STORAGE_KEY = 'mounjaro_cycles_v1';
+    const GOAL_KEY = 'mounjaro_goal_v1';
+
+    let cycles = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let goalWeight = parseFloat(localStorage.getItem(GOAL_KEY) || '55');
+    let expandedIds = new Set();
+
+    let editingCycleId = null;
+    let activeCycleId = null;
+    let editingDayId = null;
+    let selectedSite = '左肚';
+
+    function getToday() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cycles));
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    // Site & Dose Chips
+    function selectSite(site) {
+      selectedSite = site;
+      document.querySelectorAll('#site-chips .chip').forEach(el => {
+        el.classList.toggle('active', el.textContent === site);
+      });
+    }
+
+    function selectDose(val) {
+      document.getElementById('c-dose').value = val;
+      updateDoseChips(val);
+    }
+
+    function updateDoseChips(val) {
+      document.querySelectorAll('#dose-chips .chip').forEach(el => {
+        el.classList.toggle('active', el.textContent === String(val));
+      });
+    }
+
+    document.getElementById('c-dose').addEventListener('input', e => {
+      updateDoseChips(e.target.value.trim());
+    });
+
+    // Open Cycle Modal
+    function openCycleModal(cycleId = null) {
+      editingCycleId = cycleId;
+      if (cycleId) {
+        const c = cycles.find(x => x.id === cycleId);
+        document.getElementById('cycle-modal-title').textContent = `編輯第 ${c.shot} 針`;
+        document.getElementById('c-shot').value = c.shot;
+        document.getElementById('c-date').value = c.date;
+        document.getElementById('c-dose').value = c.dose;
+        document.getElementById('c-note').value = c.note || '';
+        selectSite(c.site || '左肚');
+        updateDoseChips(c.dose);
+      } else {
+        const sorted = [...cycles].sort((a, b) => b.shot - a.shot);
+        const latest = sorted[0];
+        const nextShot = latest ? latest.shot + 1 : 1;
+        const nextSite = latest ? (latest.site === '左肚' ? '右肚' : '左肚') : '左肚';
+        const lastDose = latest ? latest.dose : '2.5';
+
+        document.getElementById('cycle-modal-title').textContent = '新增一針週期';
+        document.getElementById('c-shot').value = nextShot;
+        document.getElementById('c-date').value = getToday();
+        document.getElementById('c-dose').value = lastDose;
+        document.getElementById('c-note').value = '';
+        selectSite(nextSite);
+        updateDoseChips(lastDose);
+      }
+      document.getElementById('cycle-modal').classList.add('open');
+    }
+
+    function saveCycle() {
+      const shot = parseInt(document.getElementById('c-shot').value, 10) || 1;
+      const date = document.getElementById('c-date').value;
+      const dose = document.getElementById('c-dose').value.trim();
+      const note = document.getElementById('c-note').value.trim();
+
+      if (!date || !dose) {
+        alert('請填寫日期與劑量');
+        return;
+      }
+
+      if (editingCycleId) {
+        const c = cycles.find(x => x.id === editingCycleId);
+        if (c) {
+          c.shot = shot;
+          c.date = date;
+          c.dose = dose;
+          c.site = selectedSite;
+          c.note = note;
+        }
+      } else {
+        const newId = Date.now().toString();
+        cycles.push({
+          id: newId,
+          shot,
+          date,
+          dose,
+          site: selectedSite,
+          note,
+          days: []
+        });
+        expandedIds.add(newId);
+      }
+
+      cycles.sort((a, b) => b.shot - a.shot || b.date.localeCompare(a.date));
+      saveData();
+      closeModal('cycle-modal');
+      render();
+    }
+
+    function deleteCycle(cycleId) {
+      cycles = cycles.filter(c => c.id !== cycleId);
+      expandedIds.delete(cycleId);
+      saveData();
+      render();
+    }
+
+    function toggleCycle(cycleId) {
+      if (expandedIds.has(cycleId)) expandedIds.delete(cycleId);
+      else expandedIds.add(cycleId);
+      render();
+    }
+
+    // Open Day Modal
+    function openDayModal(cycleId, dayId = null) {
+      activeCycleId = cycleId;
+      editingDayId = dayId;
+      const c = cycles.find(x => x.id === cycleId);
+      const delBtn = document.getElementById('d-del-btn');
+
+      if (dayId) {
+        const d = c.days.find(x => x.id === dayId);
+        document.getElementById('day-modal-title').textContent = `編輯紀錄（第 ${c.shot} 針）`;
+        document.getElementById('d-date').value = d.date;
+        document.getElementById('d-morning').value = d.morning ?? '';
+        document.getElementById('d-night').value = d.night ?? '';
+        document.getElementById('d-note').value = d.note || '';
+        delBtn.style.display = 'block';
+      } else {
+        document.getElementById('day-modal-title').textContent = `新增體重（第 ${c.shot} 針）`;
+        document.getElementById('d-date').value = getToday();
+        document.getElementById('d-morning').value = '';
+        document.getElementById('d-night').value = '';
+        document.getElementById('d-note').value = '';
+        delBtn.style.display = 'none';
+      }
+      document.getElementById('day-modal').classList.add('open');
+    }
+
+    function saveDay() {
+      const c = cycles.find(x => x.id === activeCycleId);
+      if (!c) return;
+      const date = document.getElementById('d-date').value;
+      const mRaw = document.getElementById('d-morning').value;
+      const nRaw = document.getElementById('d-night').value;
+      const note = document.getElementById('d-note').value.trim();
+
+      if (!date || (mRaw === '' && nRaw === '')) {
+        alert('請填寫日期與至少一項體重');
+        return;
+      }
+
+      const entry = {
+        id: editingDayId || Date.now().toString(),
+        date,
+        morning: mRaw !== '' ? parseFloat(mRaw) : null,
+        night: nRaw !== '' ? parseFloat(nRaw) : null,
+        note
+      };
+
+      if (editingDayId) {
+        const idx = c.days.findIndex(d => d.id === editingDayId);
+        if (idx !== -1) c.days[idx] = entry;
+      } else {
+        c.days.push(entry);
+      }
+
+      c.days.sort((a, b) => a.date.localeCompare(b.date));
+      expandedIds.add(c.id);
+      saveData();
+      closeModal('day-modal');
+      render();
+    }
+
+    function deleteDay() {
+      const c = cycles.find(x => x.id === activeCycleId);
+      if (!c) return;
+      c.days = c.days.filter(d => d.id !== editingDayId);
+      saveData();
+      closeModal('day-modal');
+      render();
+    }
+
+    // Goal Modal
+    function openGoalModal() {
+      document.getElementById('goal-input').value = goalWeight;
+      document.getElementById('goal-modal').classList.add('open');
+    }
+
+    function saveGoal() {
+      const v = parseFloat(document.getElementById('goal-input').value);
+      if (!isNaN(v) && v > 0) {
+        goalWeight = v;
+        localStorage.setItem(GOAL_KEY, String(goalWeight));
+        render();
+      }
+      closeModal('goal-modal');
+    }
+
+    // Export / Import
+    function exportData() {
+      const blob = new Blob([JSON.stringify({ goalWeight, cycles }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mounjaro-cycles-${getToday()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function triggerImport() {
+      document.getElementById('import-file').click();
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.cycles)) {
+            cycles = data.cycles;
+            if (data.goalWeight) {
+              goalWeight = parseFloat(data.goalWeight);
+              localStorage.setItem(GOAL_KEY, String(goalWeight));
+            }
+            saveData();
+            render();
+            alert('匯入成功');
+          } else {
+            alert('檔案格式不正確');
+          }
+        } catch {
+          alert('讀取檔案失敗');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    // Render
+    function render() {
+      // Collect all morning weights chronologically
+      const allMorning = [];
+      cycles.forEach(c => {
+        c.days.forEach(d => {
+          if (d.morning !== null) allMorning.push({ date: d.date, val: d.morning });
+        });
+      });
+      allMorning.sort((a, b) => a.date.localeCompare(b.date));
+
+      const statCurrent = document.getElementById('stat-current');
+      const statChange = document.getElementById('stat-change');
+      const statGoal = document.getElementById('stat-goal');
+
+      if (allMorning.length > 0) {
+        const latest = allMorning[allMorning.length - 1].val;
+        const first = allMorning[0].val;
+        const diff = latest - first;
+        const toGoal = latest - goalWeight;
+
+        statCurrent.innerHTML = `${latest.toFixed(1)}<span class="stat-unit">kg</span>`;
+        statChange.className = 'stat-value ' + (diff < 0 ? 'good' : diff > 0 ? 'bad' : '');
+        statChange.innerHTML = `${diff > 0 ? '+' : ''}${diff.toFixed(1)}<span class="stat-unit">kg</span>`;
+        statGoal.innerHTML = `${toGoal > 0 ? toGoal.toFixed(1) : '0.0'}<span class="stat-unit">kg</span>`;
+      } else {
+        statCurrent.innerHTML = `--<span class="stat-unit">kg</span>`;
+        statChange.className = 'stat-value';
+        statChange.innerHTML = `--<span class="stat-unit">kg</span>`;
+        statGoal.innerHTML = `--<span class="stat-unit">kg</span>`;
+      }
+
+      // Reminder Bar
+      const reminderBar = document.getElementById('reminder-bar');
+      if (cycles.length > 0) {
+        const latest = cycles[0];
+        const nextSite = latest.site === '左肚' ? '右肚' : '左肚';
+        reminderBar.innerHTML = `
+          <span>上次：第 ${latest.shot} 針（${latest.dose} mg · ${latest.site}）</span>
+          <strong>下次建議：${nextSite}</strong>
+        `;
+      } else {
+        reminderBar.innerHTML = `
+          <span>目前還沒建立第一針</span>
+          <strong>點右下角開始</strong>
+        `;
+      }
+
+      // Render Cycles
+      const listEl = document.getElementById('cycles-list');
+      if (cycles.length === 0) {
+        listEl.innerHTML = '<div class="empty">點右下角「＋ 開新的一針」，建立你的第 1 針週期吧！</div>';
+        return;
+      }
+
+      listEl.innerHTML = cycles.map(c => {
+        const isOpen = expandedIds.has(c.id);
+        const mornings = c.days.filter(d => d.morning !== null);
+        let deltaHtml = '<span class="cycle-range">尚未紀錄體重</span>';
+        let rangeHtml = '';
+
+        if (mornings.length >= 2) {
+          const start = mornings[0].morning;
+          const end = mornings[mornings.length - 1].morning;
+          const diff = end - start;
+          const cls = diff < 0 ? 'good' : diff > 0 ? 'bad' : '';
+          deltaHtml = `<div class="cycle-delta ${cls}">${diff > 0 ? '+' : ''}${diff.toFixed(1)} kg</div>`;
+          rangeHtml = `<div class="cycle-range">${start.toFixed(1)} → ${end.toFixed(1)}</div>`;
+        } else if (mornings.length === 1) {
+          deltaHtml = `<div class="cycle-delta">${mornings[0].morning.toFixed(1)} kg</div>`;
+          rangeHtml = `<div class="cycle-range">起始空腹</div>`;
+        }
+
+        const siteClass = c.site === '左肚' ? 'badge-left' : 'badge-right';
+
+        const daysHtml = c.days.length === 0
+          ? '<div style="text-align:center;color:var(--muted);font-size:12px;padding:10px 0;">這針還沒有每天的體重紀錄</div>'
+          : c.days.map(d => `
+              <div class="day-row" onclick="openDayModal('${c.id}', '${d.id}')">
+                <div class="day-left">
+                  <span class="day-date">${d.date.slice(5)}</span>
+                  ${d.note ? `<span class="day-note">${d.note}</span>` : ''}
+                </div>
+                <div class="day-weights">
+                  <div class="w-box">
+                    <span class="w-label">空腹</span>
+                    <span class="w-val">${d.morning !== null ? d.morning.toFixed(1) : '--'}</span>
+                  </div>
+                  <div class="w-box">
+                    <span class="w-label">晚上</span>
+                    <span class="w-val night">${d.night !== null ? d.night.toFixed(1) : '--'}</span>
+                  </div>
+                </div>
+              </div>
+            `).join('');
+
+        return `
+          <div class="cycle-card">
+            <div class="cycle-header" onclick="toggleCycle('${c.id}')">
+              <div class="cycle-title-wrap">
+                <div class="cycle-main-row">
+                  <span class="shot-num">第 ${c.shot} 針</span>
+                  <span class="badge badge-dose">${c.dose} mg</span>
+                  <span class="badge ${siteClass}">${c.site}</span>
+                </div>
+                <div class="cycle-sub">${c.date} 施打${c.note ? ' · ' + c.note : ''}</div>
+              </div>
+              <div class="cycle-right">
+                ${deltaHtml}
+                ${rangeHtml}
+              </div>
+            </div>
+            <div class="cycle-body ${isOpen ? '' : 'collapsed'}">
+              ${daysHtml}
+              <div class="cycle-actions">
+                <button class="btn-sm btn-add-day" onclick="openDayModal('${c.id}')">＋ 記今天體重</button>
+                <button class="btn-sm btn-edit-cycle" onclick="openCycleModal('${c.id}')">編輯此針</button>
+                <button class="btn-sm btn-del-cycle" onclick="deleteCycle('${c.id}')">刪除</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Default expand latest cycle on load
+    if (cycles.length > 0) expandedIds.add(cycles[0].id);
+    render();
+  </script>
+</body>
+</html>
