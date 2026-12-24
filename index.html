@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="我的猛健樂紀錄" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234a3525'/%3E%3Cpath d='M118 52l10 10-7 7 5 5-8 8-5-5-34 34v12H76v-11l34-34-5-5 8-8 5 5z' fill='none' stroke='%23f5ece4' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M52 128h76' stroke='%23d8bfa8' stroke-width='5.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <title>我的猛健樂紀錄</title>
+  <style>
+    :root {
+      --bg: #f4efe9;
+      --paper: #fffdfb;
+      --choco: #4a3525;
+      --choco-mid: #6e503b;
+      --choco-soft: #e8ddd3;
+      --text: #36271c;
+      --muted: #8c7767;
+      --line: #dccfc3;
+      --danger: #b5544d;
+      --good: #5f7f65;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 14px 108px;
+    }
+
+    .container { max-width: 520px; margin: 0 auto; }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .logo-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--choco);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(74, 53, 37, 0.2);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--choco);
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .edit-title-btn {
+      border: none;
+      background: var(--choco-soft);
+      color: var(--choco);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .btn-ghost {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      color: var(--choco-mid);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* Trend Card */
+    .trend-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .trend-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .trend-title {
+      font-weight: 600;
+      color: var(--choco);
+      font-size: 13px;
+    }
+
+    .trend-legend {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .trend-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .lg-line { width: 12px; height: 2px; background: var(--choco); display: inline-block; }
+    .lg-dash {
+      width: 12px;
+      height: 0;
+      border-top: 2px dashed var(--muted);
+      display: inline-block;
+    }
+
+    .trend-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .t-stat {
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+
+    .t-stat-label { font-size: 10px; color: var(--muted); }
+    .t-stat-val { font-size: 15px; font-weight: 700; color: var(--choco); }
+    .t-stat-val.good { color: var(--good); }
+    .t-stat-val.bad { color: var(--danger); }
+
+    .trend-chart { width: 100%; height: 122px; }
+    .trend-empty {
+      height: 122px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Section */
+    .section { margin-bottom: 16px; }
+    .section.is-collapsed { margin-bottom: 10px; }
+
+    .sec-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 7px;
+    }
+    .section.is-collapsed .sec-meta { margin-bottom: 0; }
+
+    .collapse-btn {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      width: 28px;
+      height: 29px;
+      color: var(--choco);
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .pill-input {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 5px 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--choco);
+      outline: none;
+      text-align: center;
+    }
+    .pill-input:focus { border-color: var(--choco); }
+    .w-count { width: 58px; }
+    .w-dose { width: 64px; }
+
+    .side-btn {
+      background: var(--choco-soft);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--choco);
+      cursor: pointer;
+    }
+
+    .mini-icon {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      color: var(--choco-mid);
+      border-radius: 7px;
+      width: 27px;
+      height: 29px;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    .mini-icon.danger {
+      color: var(--danger);
+      border-color: #e4c5c2;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .sec-range {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      cursor: pointer;
+      margin-left: auto;
+    }
+
+    .table-box {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .table-head {
+      display: grid;
+      grid-template-columns: 28% 36% 36%;
+      background: var(--choco-soft);
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--choco);
+    }
+
+    .table-head div {
+      padding: 8px 10px;
+      border-right: 1px solid var(--line);
+    }
+    .table-head div:last-child { border-right: none; }
+
+    .swipe-wrap {
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+      background: var(--danger);
+    }
+    .swipe-wrap:last-child { border-bottom: none; }
+
+    .swipe-delete {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .row-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: 28% 36% 36%;
+      background: var(--paper);
+      transition: transform 0.18s ease;
+      touch-action: pan-y;
+    }
+
+    .row-grid input {
+      width: 100%;
+      height: 42px;
+      border: none;
+      border-right: 1px solid var(--line);
+      background: transparent;
+      padding: 8px 10px;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .row-grid input:last-child { border-right: none; }
+    .row-grid input.date-input { color: var(--choco-mid); font-weight: 600; }
+    .row-grid input:focus { background: #faf5f0; }
+
+    .fab-add {
+      position: fixed;
+      right: 20px;
+      bottom: 24px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: none;
+      background: var(--choco);
+      color: #fff;
+      font-size: 30px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px rgba(74, 53, 37, 0.28);
+      cursor: pointer;
+      z-index: 40;
+    }
+    .fab-add:active { transform: scale(0.95); }
+
+    .saved-hint {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(74, 53, 37, 0.9);
+      color: #fff;
+      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: 99px;
+      opacity: 0;
+      transition: opacity 0.25s;
+      pointer-events: none;
+      z-index: 50;
+    }
+    .saved-hint.show { opacity: 1; }
+
+    #import-file { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top">
+      <div class="title-group">
+        <div class="logo-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M16.8 4.2l3 3-2.1 2.1 1.6 1.6-2.5 2.5-1.6-1.6-8.6 8.6v2.2H5.3v-2.2l8.6-8.6-1.6-1.6 2.5-2.5 1.6 1.6 2.1-2.1z" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4.5 21.5h15" stroke="#e8ddd3" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1 id="main-title">我的猛健樂紀錄</h1>
+        <button class="edit-title-btn" type="button" aria-label="編輯標題" onclick="editMainTitle()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4L16.5 3.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="actions">
+        <button class="btn-ghost" type="button" onclick="editGoal()">目標</button>
+        <button class="btn-ghost" type="button" onclick="triggerImport()">匯入</button>
+        <button class="btn-ghost" type="button" onclick="exportData()">匯出</button>
+      </div>
+    </div>
+
+    <div class="trend-card">
+      <div class="trend-head">
+        <span class="trend-title">體重變化趨勢</span>
+        <div class="trend-legend">
+          <span><i class="lg-line"></i>空腹</span>
+          <span><i class="lg-dash"></i>晚上</span>
+        </div>
+      </div>
+      <div class="trend-stats">
+        <div class="t-stat">
+          <div class="t-stat-label">最新空腹</div>
+          <div class="t-stat-val" id="t-latest">--</div>
+        </div>
+        <div class="t-stat">
+          <div class="t-stat-label">累計變化</div>
+          <div class="t-stat-val" id="t-delta">--</div>
+        </div>
+        <div class="t-stat">
+          <div class="t-stat-label">距目標</div>
+          <div class="t-stat-val" id="t-goal">--</div>
+        </div>
+      </div>
+      <div class="trend-chart" id="trend-chart"></div>
+    </div>
+
+    <div id="sections"></div>
+  </div>
+
+  <button class="fab-add" type="button" onclick="addRowToTop()">+</button>
+
+  <div class="saved-hint" id="hint">已自動儲存</div>
+  <input type="file" id="import-file" accept=".json" onchange="importData(event)" />
+
+  <script>
+    const KEY = 'mounjaro_choco_v3';
+
+    function todayMD() {
+      const now = new Date();
+      return `${now.getMonth() + 1}/${now.getDate()}`;
+    }
+
+    function parseMD(str) {
+      const m = String(str || '').trim().match(/^(\d{1,2})\/(\d{1,2})$/);
+      if (!m) return null;
+      return { month: parseInt(m[1], 10), day: parseInt(m[2], 10) };
+    }
+
+    function nextDayMD(str) {
+      const p = parseMD(str);
+      if (!p) return todayMD();
+      const baseYear = new Date().getFullYear();
+      const d = new Date(baseYear, p.month - 1, p.day + 1);
+      return `${d.getMonth() + 1}/${d.getDate()}`;
+    }
+
+    const initial = {
+      title: '我的猛健樂紀錄',
+      goal: 55,
+      sections: [
+        {
+          id: 's1',
+          shotCount: '第1次',
+          dose: '2.5mg',
+          side: '右',
+          collapsed: false,
+          rows: [
+            { id: 'r1', date: todayMD(), morning: '', night: '' }
+          ]
+        }
+      ]
+    };
+
+    let data = JSON.parse(localStorage.getItem(KEY) || 'null') || initial;
+    if (typeof data.goal !== 'number') data.goal = 55;
+    let hintTimer;
+
+    function persist() {
+      localStorage.setItem(KEY, JSON.stringify(data));
+      const el = document.getElementById('hint');
+      el.classList.add('show');
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(() => el.classList.remove('show'), 900);
+    }
+
+    function editMainTitle() {
+      const next = prompt('修改標題', data.title || '我的猛健樂紀錄');
+      if (next !== null) {
+        data.title = next.trim() || '我的猛健樂紀錄';
+        persist();
+        render();
+      }
+    }
+
+    function editGoal() {
+      const next = prompt('設定目標體重 (kg)', String(data.goal ?? 55));
+      if (next === null) return;
+      const num = parseFloat(next);
+      if (!isNaN(num) && num > 0) {
+        data.goal = num;
+        persist();
+        renderTrend();
+      }
+    }
+
+    function nextShotLabel(prevShot) {
+      const m = String(prevShot || '').match(/(\d+)/);
+      return m ? `第${parseInt(m[1], 10) + 1}次` : '第1次';
+    }
+
+    function addRow(secId) {
+      const sec = data.sections.find(s => s.id === secId);
+      if (!sec) return;
+      const lastDate = sec.rows.length ? sec.rows[sec.rows.length - 1].date : '';
+      sec.collapsed = false;
+      sec.rows.push({
+        id: 'r_' + Date.now() + Math.random().toString(36).slice(2, 5),
+        date: lastDate ? nextDayMD(lastDate) : todayMD(),
+        morning: '',
+        night: ''
+      });
+      persist();
+      render();
+    }
+
+    function addRowToTop() {
+      if (!data.sections.length) {
+        addSection();
+        return;
+      }
+      addRow(data.sections[0].id);
+    }
+
+    function delRow(secId, rowId) {
+      const sec = data.sections.find(s => s.id === secId);
+      if (!sec) return;
+      sec.rows = sec.rows.filter(r => r.id !== rowId);
+      persist();
+      render();
+    }
+
+    function addSection(afterSecId = null) {
+      const baseIndex = afterSecId ? data.sections.findIndex(s => s.id === afterSecId) : 0;
+      const prev = baseIndex >= 0 ? data.sections[baseIndex] : data.sections[0];
+      const nextSide = prev ? (prev.side === '左' ? '右' : '左') : '右';
+      let nextDate = todayMD();
+      if (prev && prev.rows.length) {
+        const lastDate = prev.rows[prev.rows.length - 1].date;
+        if (lastDate) nextDate = nextDayMD(lastDate);
+      }
+
+      const newSec = {
+        id: 's_' + Date.now(),
+        shotCount: prev ? nextShotLabel(prev.shotCount) : '第1次',
+        dose: prev ? prev.dose : '2.5mg',
+        side: nextSide,
+        collapsed: false,
+        rows: [{ id: 'r_' + Date.now(), date: nextDate, morning: '', night: '' }]
+      };
+
+      if (afterSecId && baseIndex >= 0) {
+        data.sections.splice(baseIndex, 0, newSec);
+      } else {
+        data.sections.unshift(newSec);
+      }
+
+      persist();
+      render();
+    }
+
+    function toggleCollapse(secId) {
+      const sec = data.sections.find(s => s.id === secId);
+      if (!sec) return;
+      sec.collapsed = !sec.collapsed;
+      persist();
+      render();
+    }
+
+    function delSection(secId) {
+      data.sections = data.sections.filter(s => s.id !== secId);
+      persist();
+      render();
+    }
+
+    function updateMeta(secId, field, val) {
+      const sec = data.sections.find(s => s.id === secId);
+      if (!sec) return;
+      sec[field] = val.trim();
+      persist();
+    }
+
+    function toggleSide(secId) {
+      const sec = data.sections.find(s => s.id === secId);
+      if (!sec) return;
+      sec.side = sec.side === '左' ? '右' : '左';
+      persist();
+      render();
+    }
+
+    function updateField(secId, rowId, field, val) {
+      const sec = data.sections.find(s => s.id === secId);
+      const row = sec?.rows.find(r => r.id === rowId);
+      if (!row) return;
+      row[field] = val.trim();
+      persist();
+      if (field === 'morning' || field === 'night') renderTrend();
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mounjaro-choco-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function triggerImport() { document.getElementById('import-file').click(); }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.sections)) {
+            data = parsed;
+            if (typeof data.goal !== 'number') data.goal = 55;
+            persist();
+            render();
+          }
+        } catch {}
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function renderTrend() {
+      const pts = [];
+      const orderedSections = [...data.sections].reverse();
+      orderedSections.forEach(sec => {
+        sec.rows.forEach(r => {
+          const m = parseFloat(r.morning);
+          const n = parseFloat(r.night);
+          if (!isNaN(m) || !isNaN(n)) {
+            pts.push({
+              date: r.date || '',
+              morning: isNaN(m) ? null : m,
+              night: isNaN(n) ? null : n
+            });
+          }
+        });
+      });
+
+      const latestEl = document.getElementById('t-latest');
+      const deltaEl = document.getElementById('t-delta');
+      const goalEl = document.getElementById('t-goal');
+      const chartEl = document.getElementById('trend-chart');
+
+      const mornings = pts.filter(p => p.morning !== null).map(p => p.morning);
+      if (mornings.length) {
+        const latest = mornings[mornings.length - 1];
+        const first = mornings[0];
+        const diff = latest - first;
+        const toGoal = latest - data.goal;
+
+        latestEl.textContent = `${latest.toFixed(1)} kg`;
+        deltaEl.textContent = `${diff > 0 ? '+' : ''}${diff.toFixed(1)}`;
+        deltaEl.className = 't-stat-val ' + (diff < 0 ? 'good' : diff > 0 ? 'bad' : '');
+        goalEl.textContent = `${toGoal > 0 ? toGoal.toFixed(1) : '0.0'} kg`;
+      } else {
+        latestEl.textContent = '--';
+        deltaEl.textContent = '--';
+        deltaEl.className = 't-stat-val';
+        goalEl.textContent = '--';
+      }
+
+      const recent = pts.slice(-21);
+      if (recent.length < 2) {
+        chartEl.innerHTML = '<div class="trend-empty">輸入至少 2 天體重後會顯示變化曲線</div>';
+        return;
+      }
+
+      const vals = [];
+      recent.forEach(p => {
+        if (p.morning !== null) vals.push(p.morning);
+        if (p.night !== null) vals.push(p.night);
+      });
+
+      const minV = Math.floor((Math.min(...vals) - 0.5) * 2) / 2;
+      const maxV = Math.ceil((Math.max(...vals) + 0.5) * 2) / 2;
+      const span = Math.max(maxV - minV, 1);
+
+      const W = 480, H = 122, padL = 34, padR = 10, padT = 12, padB = 20;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const xAt = i => padL + (i / (recent.length - 1)) * plotW;
+      const yAt = v => padT + ((maxV - v) / span) * plotH;
+
+      let mLine = '', nLine = '', dots = '';
+      recent.forEach((p, i) => {
+        const x = xAt(i);
+        if (p.morning !== null) {
+          const y = yAt(p.morning);
+          mLine += `${x},${y} `;
+          dots += `<circle cx="${x}" cy="${y}" r="3" fill="#4a3525" />`;
+        }
+        if (p.night !== null) {
+          const y = yAt(p.night);
+          nLine += `${x},${y} `;
+          dots += `<circle cx="${x}" cy="${y}" r="2.4" fill="#8c7767" />`;
+        }
+      });
+
+      const midV = ((minV + maxV) / 2).toFixed(1);
+      chartEl.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%">
+          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#ebe2d9" />
+          <line x1="${padL}" y1="${padT + plotH / 2}" x2="${W - padR}" y2="${padT + plotH / 2}" stroke="#ebe2d9" stroke-dasharray="3,3" />
+          <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#ebe2d9" />
+          <text x="${padL - 5}" y="${padT + 4}" font-size="10" fill="#8c7767" text-anchor="end">${maxV}</text>
+          <text x="${padL - 5}" y="${padT + plotH / 2 + 4}" font-size="10" fill="#8c7767" text-anchor="end">${midV}</text>
+          <text x="${padL - 5}" y="${padT + plotH + 4}" font-size="10" fill="#8c7767" text-anchor="end">${minV}</text>
+          <text x="${padL}" y="${H - 4}" font-size="10" fill="#8c7767">${recent[0].date}</text>
+          <text x="${W - padR}" y="${H - 4}" font-size="10" fill="#8c7767" text-anchor="end">${recent[recent.length - 1].date}</text>
+          ${mLine ? `<polyline fill="none" stroke="#4a3525" stroke-width="2.2" points="${mLine.trim()}" />` : ''}
+          ${nLine ? `<polyline fill="none" stroke="#8c7767" stroke-width="1.6" stroke-dasharray="4,3" points="${nLine.trim()}" />` : ''}
+          ${dots}
+        </svg>
+      `;
+    }
+
+    function attachSwipeDelete() {
+      document.querySelectorAll('.row-grid').forEach(rowEl => {
+        let startX = 0;
+        let dx = 0;
+        const wrap = rowEl.parentElement;
+        const secId = wrap.dataset.secId;
+        const rowId = wrap.dataset.rowId;
+
+        rowEl.addEventListener('touchstart', e => {
+          startX = e.touches[0].clientX;
+          rowEl.style.transition = 'none';
+        }, { passive: true });
+
+        rowEl.addEventListener('touchmove', e => {
+          dx = e.touches[0].clientX - startX;
+          if (dx < 0) {
+            rowEl.style.transform = `translateX(${Math.max(dx, -84)}px)`;
+          }
+        }, { passive: true });
+
+        rowEl.addEventListener('touchend', () => {
+          rowEl.style.transition = 'transform 0.18s ease';
+          if (dx < -62) {
+            delRow(secId, rowId);
+          } else {
+            rowEl.style.transform = 'translateX(0)';
+          }
+          dx = 0;
+        });
+      });
+    }
+
+    function render() {
+      const title = data.title || '我的猛健樂紀錄';
+      document.getElementById('main-title').textContent = title;
+      document.title = title;
+
+      const wrap = document.getElementById('sections');
+      wrap.innerHTML = data.sections.map(sec => {
+        const isCollapsed = !!sec.collapsed;
+        const firstDate = sec.rows[0]?.date || '';
+        const lastDate = sec.rows[sec.rows.length - 1]?.date || '';
+        const rangeText = isCollapsed && firstDate
+          ? (firstDate === lastDate ? firstDate : `${firstDate}–${lastDate}`)
+          : '';
+
+        const bodyHtml = isCollapsed
+          ? ''
+          : `<div class="table-box">
+               <div class="table-head">
+                 <div>日期</div>
+                 <div>空腹</div>
+                 <div>晚上</div>
+               </div>
+               ${sec.rows.map(r => `
+                 <div class="swipe-wrap" data-sec-id="${sec.id}" data-row-id="${r.id}">
+                   <div class="swipe-delete" onclick="delRow('${sec.id}','${r.id}')">刪除</div>
+                   <div class="row-grid">
+                     <input class="date-input" value="${(r.date || '').replace(/"/g, '&quot;')}"
+                       onblur="updateField('${sec.id}','${r.id}','date',this.value)" />
+                     <input inputmode="decimal" placeholder="--" value="${(r.morning || '').replace(/"/g, '&quot;')}"
+                       onblur="updateField('${sec.id}','${r.id}','morning',this.value)" />
+                     <input inputmode="decimal" placeholder="--" value="${(r.night || '').replace(/"/g, '&quot;')}"
+                       onblur="updateField('${sec.id}','${r.id}','night',this.value)" />
+                   </div>
+                 </div>
+               `).join('')}
+             </div>`;
+
+        return `
+          <div class="section ${isCollapsed ? 'is-collapsed' : ''}">
+            <div class="sec-meta">
+              <button class="collapse-btn" type="button" aria-label="縮行" onclick="toggleCollapse('${sec.id}')">${isCollapsed ? '▸' : '▾'}</button>
+              <input class="pill-input w-count" value="${(sec.shotCount || '').replace(/"/g, '&quot;')}"
+                placeholder="第X次" onblur="updateMeta('${sec.id}','shotCount',this.value)" />
+              <input class="pill-input w-dose" value="${(sec.dose || '').replace(/"/g, '&quot;')}"
+                placeholder="劑量 mg" onblur="updateMeta('${sec.id}','dose',this.value)" />
+              <button class="side-btn" type="button" onclick="toggleSide('${sec.id}')">${sec.side || '右'}</button>
+              <button class="mini-icon" type="button" aria-label="新增下一段" onclick="addSection('${sec.id}')">➡️</button>
+              <button class="mini-icon danger" type="button" aria-label="刪除這段" onclick="delSection('${sec.id}')">×</button>
+              ${rangeText ? `<span class="sec-range" onclick="toggleCollapse('${sec.id}')">${rangeText}</span>` : ''}
+            </div>
+            ${bodyHtml}
+          </div>
+        `;
+      }).join('');
+
+      renderTrend();
+      attachSwipeDelete();
+    }
+
+    render();
+  </script>
+</body>
+</html>
